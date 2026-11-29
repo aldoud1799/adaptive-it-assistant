@@ -1,0 +1,9 @@
+torch
+transformers
+datasets
+accelerate
+trl
+peft
+wandb
+bitsandbytes
+datasets==3.6.0

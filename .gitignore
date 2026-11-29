@@ -1,0 +1,44 @@
+# Virtual environments
+.venv311/
+.venv/
+venv/
+env/
+
+# Additional virtual environments
+.venv*/
+
+# Local caches
+.cache/
+
+# Common model/checkpoint weight files
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+
+# IDE settings
+.idea/
+.vscode/
+
+# Python caches and compiled files
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Notebook and tool caches
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Experiment logs
+wandb/
+*.log
+
+# Training artifacts
+outputs/
+checkpoints/

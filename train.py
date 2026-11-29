@@ -1,0 +1,123 @@
+from config import (EVAL_STEPS,EVAL_STRATEGY,WEIGHT_DECAY,EVAL_BATCH_SIZE,MAX_LENGTH,MAX_STEPS,OUTPUT_DIR,DATASET_NAME,MODEL_NAME,NUM_TRAIN_EPOCHS,
+                    DROPOUT,TRAIN_BATCH_SIZE,LEARNING_RATE,ACCUM_STEPS,BIAS,LORA_ALPHA,LORA_DROPOUT,R,TARGET_MODULES,TASKTYPE,SAVE_STEPS,SAVE_STRATEGY,SAVE_TOTAL_LIMIT,
+                    LOGGING_STEPS,ASSISTANT_ONLY_LOSS,LOAD_IN_4BIT,BNB_4BIT_QUANT_TYPE,BNB_4BIT_COMPUTE_DTYPE,BNB_4BIT_USE_DOUBLE_QUANT,LR_SCHEDULER_TYPE,WARMUP_RATIO)
+from dataset import load_train_dataset,load_test_dataset,load_val_dataset,prepare_dataset,normalize_example
+from model import load_tokenizer,load_model,load_tokenizer,create_quantization_config
+from peft_config import create_lora_config
+from trainer import create_trainer,create_training_args
+from transformers.trainer_utils import get_last_checkpoint
+import os
+os.environ["WANDB_PROJECT"] = "phase-3-post-training"
+
+
+
+def main():
+    #===============================================================================
+    # FRESH START OVERRIDE FLAG
+    #===============================================================================
+    FRESH_START = False
+    #===============================================================================
+    #LOAD THE TOKENIZER AND THE MODEL
+    #===============================================================================
+    tokenizer = load_tokenizer(
+        MODEL_NAME
+    )
+
+    quantization_config = create_quantization_config(
+        load_in_4bit=LOAD_IN_4BIT,
+        quant_type=BNB_4BIT_QUANT_TYPE,
+        compute_dtype=BNB_4BIT_COMPUTE_DTYPE,
+        use_double_quant=BNB_4BIT_USE_DOUBLE_QUANT,
+    )
+
+    model = load_model(
+        model_name=MODEL_NAME,
+        quantization_config=quantization_config,
+    )
+
+    model.config.pad_token_id = (
+        tokenizer.pad_token_id
+    )
+    #===============================================================================
+    #LOAD THE DATASET
+    #===============================================================================
+    train_dataset = load_train_dataset(DATASET_NAME)
+    #test_dataset = load_test_dataset(DATASET_NAME)
+    val_dataset = load_val_dataset(DATASET_NAME)
+    train_dataset= prepare_dataset(train_dataset)
+    #test_dataset= prepare_dataset(test_dataset)
+    val_dataset = prepare_dataset(val_dataset)
+    #===============================================================================
+    #CREATE SFT CONFIG AND SFT TRAINER
+    #===============================================================================
+    training_args = create_training_args(
+        output_dir=OUTPUT_DIR,
+        max_length=MAX_LENGTH,
+        num_train_epochs=NUM_TRAIN_EPOCHS,
+        max_steps=MAX_STEPS,
+        train_batch_size=TRAIN_BATCH_SIZE,
+        eval_batch_size=EVAL_BATCH_SIZE,
+        learning_rate=LEARNING_RATE,
+        gradient_accumulation_steps=ACCUM_STEPS,
+        weight_decay=WEIGHT_DECAY,
+        eval_steps=EVAL_STEPS,
+        eval_strategy=EVAL_STRATEGY,
+        report_to="wandb",
+        logging_steps=LOGGING_STEPS,
+        assistant_only_loss=ASSISTANT_ONLY_LOSS,
+        save_strategy=SAVE_STRATEGY,
+        save_steps=SAVE_STEPS,
+        save_total_limit=SAVE_TOTAL_LIMIT,
+        lr_scheduler_type=LR_SCHEDULER_TYPE,
+        warmup_ratio=WARMUP_RATIO,
+    )
+
+    lora_config = create_lora_config(
+        r=R,
+        lora_alpha=LORA_ALPHA,
+        lora_dropout=LORA_DROPOUT,
+        target_modules=TARGET_MODULES,
+        bias=BIAS,
+        task_type=TASKTYPE
+    )
+
+    trainer = create_trainer(
+        model=model,
+        args=training_args,
+        train_dataset=train_dataset,
+        eval_dataset=val_dataset,
+        processing_class=tokenizer,
+        peft_config=lora_config
+    )
+    #===============================================================================
+    #START TRAINING
+    #===============================================================================
+    trainer.model.print_trainable_parameters()
+
+    print(
+        "Model memory footprint:",
+        round(
+            trainer.model.get_memory_footprint()
+            / 1024 ** 3,
+            2,
+        ),
+        "GB",
+    )
+    latest_checkpoint =(None if FRESH_START else get_last_checkpoint(OUTPUT_DIR))
+
+    if latest_checkpoint:
+        print(f"Resuming from checkpoint: {latest_checkpoint}")
+        training_result = trainer.train(resume_from_checkpoint=latest_checkpoint)
+    else:
+        training_result = trainer.train()
+        print("TRAINING IS COMPLETE")
+        print(training_result.metrics)
+    #===============================================================================
+    #SAVE THE MODEL AND THE TOKENIZER
+    #===============================================================================
+    trainer.save_model(OUTPUT_DIR)
+    tokenizer.save_pretrained(OUTPUT_DIR)
+    print(f"THE FINE TUNED MODEL AND THE TOKENIZER ARE SAVED TO {OUTPUT_DIR}")
+
+if __name__ == "__main__":
+    main()
