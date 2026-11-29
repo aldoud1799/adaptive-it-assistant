@@ -27,19 +27,21 @@ def load_val_dataset(dataset_name, split="validation"):
 
 def normalize_example(example):
     return {
-        "messages": [
+        "prompt": [
             {
                 "role": "user",
                 "content": (
                     "Simplify the following text while preserving its meaning:\n\n"
                     + example["source"]
                 ),
-            },
+            }
+        ],
+        "completion": [
             {
                 "role": "assistant",
                 "content": example["target"],
-            },
-        ]
+            }
+        ],
     }
 
 def prepare_dataset(dataset):

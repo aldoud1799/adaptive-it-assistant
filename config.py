@@ -47,7 +47,7 @@ EVAL_STRATEGY = "steps"
 EVAL_STEPS = 1000
 LOGGING_STEPS = 10
 
-ASSISTANT_ONLY_LOSS = True
+ASSISTANT_ONLY_LOSS = False
 
 
 #===============================================================================

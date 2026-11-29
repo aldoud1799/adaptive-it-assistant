@@ -44,6 +44,7 @@ def create_training_args(
         save_total_limit=save_total_limit,
         lr_scheduler_type=lr_scheduler_type,
         warmup_steps=warmup_steps,
+        completion_only_loss=True,
     )
     return training_args
 
