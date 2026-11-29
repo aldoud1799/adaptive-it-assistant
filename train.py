@@ -70,7 +70,7 @@ def main():
         save_total_limit=SAVE_TOTAL_LIMIT,
         lr_scheduler_type=LR_SCHEDULER_TYPE,
         warmup_ratio=WARMUP_RATIO,
-        warmup_steps=int(max_steps * warmup_ratio),
+        warmup_steps=int(MAX_STEPS * WARMUP_RATIO),
     )
 
     lora_config = create_lora_config(
