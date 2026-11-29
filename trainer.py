@@ -19,7 +19,8 @@ def create_training_args(
         save_steps,
         save_total_limit,
         lr_scheduler_type,
-        warmup_ratio
+        warmup_ratio,
+        warmup_steps,
 ):
     training_args = SFTConfig(
         output_dir=output_dir,
@@ -43,7 +44,8 @@ def create_training_args(
         save_steps=save_steps,
         save_total_limit=save_total_limit,
         lr_scheduler_type=lr_scheduler_type,
-        warmup_ratio=warmup_ratio
+        warmup_ratio=warmup_ratio,
+        warmup_steps=warmup_steps,
     )
     return training_args
 
