@@ -27,8 +27,8 @@ OUTPUT_DIR = (
 #TRAINING
 #===============================================================================
 MAX_LENGTH = 512
-NUM_TRAIN_EPOCHS=2,
-MAX_STEPS=-1,
+NUM_TRAIN_EPOCHS=2
+MAX_STEPS=-1
 WARMUP_STEPS = 929
 
 SAVE_STEPS = 500
