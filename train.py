@@ -1,5 +1,5 @@
 from config import (EVAL_STEPS,EVAL_STRATEGY,WEIGHT_DECAY,EVAL_BATCH_SIZE,MAX_LENGTH,MAX_STEPS,OUTPUT_DIR,DATASET_NAME,MODEL_NAME,NUM_TRAIN_EPOCHS,
-                    DROPOUT,TRAIN_BATCH_SIZE,LEARNING_RATE,ACCUM_STEPS,BIAS,LORA_ALPHA,LORA_DROPOUT,R,TARGET_MODULES,TASKTYPE,SAVE_STEPS,SAVE_STRATEGY,SAVE_TOTAL_LIMIT,
+                    WARMUP_STEPS,DROPOUT,TRAIN_BATCH_SIZE,LEARNING_RATE,ACCUM_STEPS,BIAS,LORA_ALPHA,LORA_DROPOUT,R,TARGET_MODULES,TASKTYPE,SAVE_STEPS,SAVE_STRATEGY,SAVE_TOTAL_LIMIT,
                     LOGGING_STEPS,ASSISTANT_ONLY_LOSS,LOAD_IN_4BIT,BNB_4BIT_QUANT_TYPE,BNB_4BIT_COMPUTE_DTYPE,BNB_4BIT_USE_DOUBLE_QUANT,LR_SCHEDULER_TYPE,WARMUP_RATIO)
 from dataset import load_train_dataset,load_test_dataset,load_val_dataset,prepare_dataset,normalize_example
 from model import load_tokenizer,load_model,load_tokenizer,create_quantization_config
@@ -69,8 +69,7 @@ def main():
         save_steps=SAVE_STEPS,
         save_total_limit=SAVE_TOTAL_LIMIT,
         lr_scheduler_type=LR_SCHEDULER_TYPE,
-        warmup_ratio=WARMUP_RATIO,
-        warmup_steps=int(MAX_STEPS * WARMUP_RATIO),
+        warmup_steps=WARMUP_STEPS,
     )
 
     lora_config = create_lora_config(
