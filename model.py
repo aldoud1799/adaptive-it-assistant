@@ -26,19 +26,22 @@ def create_quantization_config(
     )
 
 
-def load_model(
-    model_name,
-    quantization_config,
-):
+def load_model(model_name, quantization_config):
+    local_rank = int(os.environ.get("LOCAL_RANK", "0"))
+    torch.cuda.set_device(local_rank)
+
     model = AutoModelForCausalLM.from_pretrained(
         model_name,
         quantization_config=quantization_config,
-        device_map="auto",
+        device_map={"": local_rank},
     )
 
     model = prepare_model_for_kbit_training(
         model,
         use_gradient_checkpointing=True,
+        gradient_checkpointing_kwargs={
+            "use_reentrant": False,
+        },
     )
 
     model.config.use_cache = False

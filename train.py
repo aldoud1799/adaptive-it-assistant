@@ -7,6 +7,7 @@ from peft_config import create_lora_config
 from trainer import create_trainer,create_training_args
 from transformers.trainer_utils import get_last_checkpoint
 import os
+import torch
 import wandb
 from checkpoint_backup import WandbCheckpointBackup
 from config import WANDB_ENTITY, WANDB_PROJECT, WANDB_RUN_NAME
