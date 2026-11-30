@@ -39,7 +39,28 @@ def initialize_wandb():
 
 
 def main():
-    initialize_wandb()
+    distributed = PartialState()
+
+    if distributed.num_processes != 2:
+        raise RuntimeError(
+            "This launch expects two processes. "
+            "Use the Accelerate command shown below."
+        )
+
+    # Apply on both processes before Trainer is constructed.
+    os.environ["WANDB_LOG_MODEL"] = "false"
+
+    # Only rank zero logs in and initializes the W&B run.
+    if distributed.is_main_process:
+        initialize_wandb()
+
+    distributed.wait_for_everyone()
+
+    print(
+        f"Rank {distributed.process_index}: "
+        f"device={distributed.device}",
+        flush=True,
+    )
     #===============================================================================
     # FRESH START OVERRIDE FLAG
     #===============================================================================
@@ -69,12 +90,12 @@ def main():
     #===============================================================================
     #LOAD THE DATASET
     #===============================================================================
-    train_dataset = load_train_dataset(DATASET_NAME)
-    #test_dataset = load_test_dataset(DATASET_NAME)
-    val_dataset = load_val_dataset(DATASET_NAME)
-    train_dataset= prepare_dataset(train_dataset)
-    #test_dataset= prepare_dataset(test_dataset)
-    val_dataset = prepare_dataset(val_dataset)
+    with distributed.main_process_first():
+        train_dataset = load_train_dataset(DATASET_NAME)
+        val_dataset = load_val_dataset(DATASET_NAME)
+
+        train_dataset = prepare_dataset(train_dataset)
+        val_dataset = prepare_dataset(val_dataset)
     #===============================================================================
     #CREATE SFT CONFIG AND SFT TRAINER
     #===============================================================================
@@ -100,7 +121,11 @@ def main():
         warmup_steps=WARMUP_STEPS,
 
     )
+    training_args.ddp_find_unused_parameters = False
 
+    training_args.gradient_checkpointing_kwargs = {
+        "use_reentrant": False,
+    }
     lora_config = create_lora_config(
         r=R,
         lora_alpha=LORA_ALPHA,
@@ -144,10 +169,14 @@ def main():
     if latest_checkpoint is None:
         raise RuntimeError(
             f"No checkpoint found in {OUTPUT_DIR}. "
-            "Restore the W&B backup before starting training."
+            "Restore the W&B backup before training."
         )
 
-    print(f"Resuming from checkpoint: {latest_checkpoint}")
+    if distributed.is_main_process:
+        print(
+            f"Resuming from checkpoint: {latest_checkpoint}",
+            flush=True,
+        )
 
     training_result = trainer.train(
         resume_from_checkpoint=latest_checkpoint
@@ -158,9 +187,20 @@ def main():
     #===============================================================================
     #SAVE THE MODEL AND THE TOKENIZER
     #===============================================================================
+    # Trainer handles whether this process should write model files.
     trainer.save_model(OUTPUT_DIR)
-    tokenizer.save_pretrained(OUTPUT_DIR)
-    print(f"THE FINE TUNED MODEL AND THE TOKENIZER ARE SAVED TO {OUTPUT_DIR}")
+
+    if distributed.is_main_process:
+        tokenizer.save_pretrained(OUTPUT_DIR)
+
+        print("TRAINING IS COMPLETE")
+        print(training_result.metrics)
+        print(f"Final model saved to {OUTPUT_DIR}")
+
+    distributed.wait_for_everyone()
+
+    if distributed.is_main_process:
+        wandb.finish()
 
 if __name__ == "__main__":
     main()
