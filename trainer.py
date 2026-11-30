@@ -1,4 +1,6 @@
 from trl import SFTTrainer,SFTConfig
+import torch
+from collections import Counter
 
 def create_training_args(
         output_dir,
@@ -54,7 +56,7 @@ def create_trainer(
         train_dataset,
         eval_dataset,
         processing_class,
-        peft_config
+        peft_config,
 ):
     trainer = SFTTrainer(
         model=model,
@@ -62,6 +64,26 @@ def create_trainer(
         train_dataset=train_dataset,
         eval_dataset=eval_dataset,
         processing_class=processing_class,
-        peft_config=peft_config
+        peft_config=peft_config,
     )
+
+    def count_trainable_dtypes():
+        return Counter(
+            str(parameter.dtype)
+            for parameter in trainer.model.parameters()
+            if parameter.requires_grad
+        )
+
+    print("Trainable dtypes before:", count_trainable_dtypes())
+
+    # Keep trainable LoRA weights in FP32 for FP16 gradient scaling.
+    # Frozen quantized weights are left untouched.
+    with torch.no_grad():
+        for parameter in trainer.model.parameters():
+            if parameter.requires_grad:
+                parameter.data = parameter.data.to(dtype=torch.float32)
+
+    print("Trainable dtypes after:", count_trainable_dtypes())
+    print("Trainer precision: fp16 =", args.fp16, "| bf16 =", args.bf16)
+
     return trainer

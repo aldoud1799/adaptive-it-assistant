@@ -42,3 +42,5 @@ wandb/
 # Training artifacts
 outputs/
 checkpoints/
+
+.venv-gpu/

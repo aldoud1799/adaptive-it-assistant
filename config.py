@@ -28,8 +28,8 @@ OUTPUT_DIR = (
 #===============================================================================
 MAX_LENGTH = 512
 NUM_TRAIN_EPOCHS=2
-MAX_STEPS=-1
-WARMUP_STEPS = 929
+MAX_STEPS=2
+WARMUP_STEPS = 0
 
 SAVE_STEPS = 500
 SAVE_STRATEGY = "steps"
@@ -45,7 +45,7 @@ ACCUM_STEPS = 8
 
 EVAL_STRATEGY = "steps"
 EVAL_STEPS = 1000
-LOGGING_STEPS = 10
+LOGGING_STEPS = 1
 
 ASSISTANT_ONLY_LOSS = False
 
