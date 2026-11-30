@@ -10,7 +10,7 @@ import os
 import wandb
 from checkpoint_backup import WandbCheckpointBackup
 from config import WANDB_ENTITY, WANDB_PROJECT, WANDB_RUN_NAME
-
+from accelerate import PartialState
 def initialize_wandb():
     # Use an existing environment credential when available.
     api_key = os.environ.get("WANDB_API_KEY")
