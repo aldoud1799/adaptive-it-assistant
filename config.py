@@ -19,17 +19,15 @@ DATASET_NAME_4 = "rlhf-and-friends/proofwriter"
 #===============================================================================
 #OUTPUT DIRECTORY
 #===============================================================================
-OUTPUT_DIR = (
-    "/kaggle/working/qwen/checkpoints/qwen2.5-1.5b-simplification"
-)
+OUTPUT_DIR = "/kaggle/working/qwen/checkpoints/simplification-full-01"
 
 #===============================================================================
 #TRAINING
 #===============================================================================
 MAX_LENGTH = 512
 NUM_TRAIN_EPOCHS=2
-MAX_STEPS=2
-WARMUP_STEPS = 0
+MAX_STEPS=-1
+WARMUP_STEPS = 929
 
 SAVE_STEPS = 500
 SAVE_STRATEGY = "steps"
@@ -45,7 +43,7 @@ ACCUM_STEPS = 8
 
 EVAL_STRATEGY = "steps"
 EVAL_STEPS = 1000
-LOGGING_STEPS = 1
+LOGGING_STEPS = 10
 
 ASSISTANT_ONLY_LOSS = False
 
@@ -90,3 +88,4 @@ WANDB_PROJECT = "phase-3-post-training"
 WANDB_RUN_NAME = (
     "qwen2.5-1.5b-instruct-qlora-r8"
 )
+WANDB_ENTITY = "abdullah-abbas-ilxonwat"

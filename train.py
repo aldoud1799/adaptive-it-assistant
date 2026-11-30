@@ -7,11 +7,36 @@ from peft_config import create_lora_config
 from trainer import create_trainer,create_training_args
 from transformers.trainer_utils import get_last_checkpoint
 import os
-os.environ["WANDB_PROJECT"] = "phase-3-post-training"
+
+import wandb
+
+from config import WANDB_ENTITY, WANDB_PROJECT, WANDB_RUN_NAME
+def initialize_wandb():
+    # Use an existing environment credential when available.
+    api_key = os.environ.get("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")
+
+    # On Kaggle, read the secret named "W&B".
+    if not api_key:
+        from kaggle_secrets import UserSecretsClient
+
+        api_key = UserSecretsClient().get_secret("W&B")
+
+    # Override the disabled mode used during the smoke test.
+    os.environ["WANDB_MODE"] = "online"
+
+    wandb.login(key=api_key)
+
+    wandb.init(
+        entity=WANDB_ENTITY,
+        project=WANDB_PROJECT,
+        name=WANDB_RUN_NAME,
+        job_type="training",
+    )
 
 
 
 def main():
+    initialize_wandb()
     #===============================================================================
     # FRESH START OVERRIDE FLAG
     #===============================================================================
@@ -42,12 +67,8 @@ def main():
     #LOAD THE DATASET
     #===============================================================================
     train_dataset = load_train_dataset(DATASET_NAME)
-    small_train_dataset = train_dataset.select(range(50))
-    small_train_dataset = prepare_dataset(small_train_dataset)
     #test_dataset = load_test_dataset(DATASET_NAME)
     val_dataset = load_val_dataset(DATASET_NAME)
-    small_val_dataset = val_dataset.select(range(10))
-    small_val_dataset = prepare_dataset(small_val_dataset)
     train_dataset= prepare_dataset(train_dataset)
     #test_dataset= prepare_dataset(test_dataset)
     val_dataset = prepare_dataset(val_dataset)
@@ -89,8 +110,8 @@ def main():
     trainer = create_trainer(
         model=model,
         args=training_args,
-        train_dataset=small_train_dataset,
-        eval_dataset=small_val_dataset,
+        train_dataset=train_dataset,
+        eval_dataset=val_dataset,
         processing_class=tokenizer,
         peft_config=lora_config
     )
