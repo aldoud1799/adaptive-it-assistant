@@ -7,13 +7,13 @@ from peft_config import create_lora_config
 from trainer import create_trainer,create_training_args
 from transformers.trainer_utils import get_last_checkpoint
 import os
-
 import wandb
-
+from checkpoint_backup import WandbCheckpointBackup
 from config import WANDB_ENTITY, WANDB_PROJECT, WANDB_RUN_NAME
+
 def initialize_wandb():
     # Use an existing environment credential when available.
-    api_key = os.environ.get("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")
+    api_key = os.environ.get("WANDB_API_KEY")
 
     # On Kaggle, read the secret named "W&B".
     if not api_key:
@@ -25,12 +25,15 @@ def initialize_wandb():
     os.environ["WANDB_MODE"] = "online"
 
     wandb.login(key=api_key)
-
+    os.environ["WANDB_MODE"] = "online"
+    os.environ["WANDB_LOG_MODEL"] = "false"
     wandb.init(
         entity=WANDB_ENTITY,
         project=WANDB_PROJECT,
         name=WANDB_RUN_NAME,
         job_type="training",
+        id="h13lg9ka",
+        resume="must",
     )
 
 
@@ -87,7 +90,7 @@ def main():
         weight_decay=WEIGHT_DECAY,
         eval_steps=EVAL_STEPS,
         eval_strategy=EVAL_STRATEGY,
-        report_to="none",
+        report_to="wandb",
         logging_steps=LOGGING_STEPS,
         assistant_only_loss=ASSISTANT_ONLY_LOSS,
         save_strategy=SAVE_STRATEGY,
@@ -118,6 +121,9 @@ def main():
     #===============================================================================
     #START TRAINING
     #===============================================================================
+    trainer.add_callback(
+        WandbCheckpointBackup(every_steps=500)
+    )
     trainer.model.print_trainable_parameters()
 
     print(
@@ -131,13 +137,24 @@ def main():
     )
     latest_checkpoint =(None if FRESH_START else get_last_checkpoint(OUTPUT_DIR))
 
-    if latest_checkpoint:
-        print(f"Resuming from checkpoint: {latest_checkpoint}")
-        training_result = trainer.train(resume_from_checkpoint=latest_checkpoint)
-    else:
-        training_result = trainer.train()
-        print("TRAINING IS COMPLETE")
-        print(training_result.metrics)
+    # Continue from the latest local checkpoint.
+    # For this recovery, do not silently start from scratch.
+    latest_checkpoint = get_last_checkpoint(OUTPUT_DIR)
+
+    if latest_checkpoint is None:
+        raise RuntimeError(
+            f"No checkpoint found in {OUTPUT_DIR}. "
+            "Restore the W&B backup before starting training."
+        )
+
+    print(f"Resuming from checkpoint: {latest_checkpoint}")
+
+    training_result = trainer.train(
+        resume_from_checkpoint=latest_checkpoint
+    )
+
+    print("TRAINING IS COMPLETE")
+    print(training_result.metrics)
     #===============================================================================
     #SAVE THE MODEL AND THE TOKENIZER
     #===============================================================================
