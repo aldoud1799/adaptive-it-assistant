@@ -42,8 +42,12 @@ def main():
     #LOAD THE DATASET
     #===============================================================================
     train_dataset = load_train_dataset(DATASET_NAME)
+    small_train_dataset = train_dataset.select(range(50))
+    small_train_dataset = prepare_dataset(small_train_dataset)
     #test_dataset = load_test_dataset(DATASET_NAME)
     val_dataset = load_val_dataset(DATASET_NAME)
+    small_val_dataset = val_dataset.select(range(10))
+    small_val_dataset = prepare_dataset(small_val_dataset)
     train_dataset= prepare_dataset(train_dataset)
     #test_dataset= prepare_dataset(test_dataset)
     val_dataset = prepare_dataset(val_dataset)
@@ -62,7 +66,7 @@ def main():
         weight_decay=WEIGHT_DECAY,
         eval_steps=EVAL_STEPS,
         eval_strategy=EVAL_STRATEGY,
-        report_to="wandb",
+        report_to="none",
         logging_steps=LOGGING_STEPS,
         assistant_only_loss=ASSISTANT_ONLY_LOSS,
         save_strategy=SAVE_STRATEGY,
@@ -85,8 +89,8 @@ def main():
     trainer = create_trainer(
         model=model,
         args=training_args,
-        train_dataset=train_dataset,
-        eval_dataset=val_dataset,
+        train_dataset=small_train_dataset,
+        eval_dataset=small_val_dataset,
         processing_class=tokenizer,
         peft_config=lora_config
     )
