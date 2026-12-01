@@ -1,9 +1,20 @@
 Save the following as **`EXPERIMENT_REPORT.md`** in your repository. It includes the training history, recovery, evaluation results, and limitations without claiming improvements the evidence does not support.
 
 ```markdown
-# QLoRA Text Simplification: Experiment Report
+# WikiLarge Text Simplification with QLoRA
 
-## Executive summary
+Author: Abdallah Abbas Eldoud Hamad
+
+Project Type:
+Post-training / QLoRA adaptation
+
+Status:
+Completed
+
+Date:
+2026-12-01
+
+## Summary
 
 This project fine-tuned Qwen/Qwen2.5-1.5B-Instruct for text simplification using QLoRA and eilamc14/wikilarge-clean.
 
@@ -21,6 +32,16 @@ A small blinded, assistant-led qualitative review also identified meaning-preser
 **Conclusion:** the training and recovery workflow succeeded operationally, but improved text-simplification quality was not established.
 
 ---
+
+## Key Takeaways
+
+- Successfully trained a QLoRA adapter for text simplification.
+- Successfully implemented checkpoint recovery across Kaggle sessions.
+- Successfully validated distributed backup workflow.
+- Validation loss improved consistently.
+- No test-set SARI improvement was demonstrated.
+- Qualitative evaluation revealed multiple meaning-preservation failures.
+- The experiment highlights why model evaluation must extend beyond loss metrics.
 
 ## 1. Objective
 
@@ -650,4 +671,33 @@ Training completed, backups were verified, and fresh-session recovery worked.
 The adapter reduced validation loss but did not improve test SARI over the base model. Qualitative diagnostics exposed meaning-preservation failures.
 
 The principal value of this experiment is a reproducible post-training workflow and a documented example of why generative-model evaluation must extend beyond training loss.
+
+## Engineering Skills Demonstrated
+
+- QLoRA fine-tuning
+- Hugging Face TRL
+- PEFT
+- W&B experiment tracking
+- Distributed checkpointing
+- Multi-session recovery
+- Multi-GPU training
+- Evaluation pipeline design
+- Statistical evaluation
+- Bootstrap confidence intervals
+- Reproducible experimentation
+
+## AI Assistance Disclosure
+
+This report was written with the assistance of AI tools.
+
+AI was used to:
+- Improve grammar and wording.
+- Improve report structure and readability.
+- Help summarize experiment outputs.
+
+All experimental design decisions, model training, checkpoint recovery,
+evaluation execution, metric collection, result interpretation, and
+final conclusions were reviewed and verified by the author.
+
+The reported results reflect the actual experimental outcomes.
 ```

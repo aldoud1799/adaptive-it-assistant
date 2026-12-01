@@ -2,14 +2,14 @@ from pathlib import Path
 
 import torch
 
-from config import (
+from src.config import (
     DATASET_NAME,
     TRAIN_BATCH_SIZE,
     ACCUM_STEPS,
     OUTPUT_DIR,
 )
 
-from dataset import (
+from src.dataset import (
     load_train_dataset,
     prepare_dataset,
 )
