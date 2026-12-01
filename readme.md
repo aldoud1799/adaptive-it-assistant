@@ -1,6 +1,3 @@
-Save the following as **`EXPERIMENT_REPORT.md`** in your repository. It includes the training history, recovery, evaluation results, and limitations without claiming improvements the evidence does not support.
-
-```markdown
 # QLoRA Text Simplification on WikiLarge
 
 This repository contains a reusable SFT/LoRA/QLoRA fine-tuning pipeline.
@@ -704,4 +701,4 @@ evaluation execution, metric collection, result interpretation, and
 final conclusions were reviewed and verified by the author.
 
 The reported results reflect the actual experimental outcomes.
-```
+
