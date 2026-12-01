@@ -1,7 +1,11 @@
 Save the following as **`EXPERIMENT_REPORT.md`** in your repository. It includes the training history, recovery, evaluation results, and limitations without claiming improvements the evidence does not support.
 
 ```markdown
-# WikiLarge Text Simplification with QLoRA
+# QLoRA Text Simplification on WikiLarge
+
+This repository contains a reusable SFT/LoRA/QLoRA fine-tuning pipeline.
+
+The first completed experiment is a text-simplification adapter for Qwen2.5-1.5B-Instruct trained on WikiLarge.
 
 Author: Abdallah Abbas Eldoud Hamad
 
