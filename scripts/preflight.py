@@ -47,7 +47,9 @@ def main():
     if ACCUM_STEPS <= 0:
         raise ValueError("ACCUM_STEPS must be greater than zero.")
 
-    effective_batch_size = TRAIN_BATCH_SIZE * ACCUM_STEPS
+    # This experiment uses one training process per GPU.
+    num_processes = 2
+    effective_batch_size = TRAIN_BATCH_SIZE * ACCUM_STEPS * num_processes
 
     print(f"[OK] Dataset name: {DATASET_NAME}")
     print(f"[OK] Per-device batch size: {TRAIN_BATCH_SIZE}")
@@ -115,37 +117,35 @@ def main():
     raw_sample = raw_train_dataset.select(range(sample_size))
     prepared_sample = prepare_dataset(raw_sample)
 
-    if prepared_sample.column_names != ["messages"]:
+    # Check the prompt/completion format used by training.
+    expected_columns = {"prompt", "completion"}
+
+    if set(prepared_sample.column_names) != expected_columns:
         raise RuntimeError(
-            "Prepared dataset must contain only the messages column.\n"
-            f"Actual columns: {prepared_sample.column_names}"
+            f"Expected prompt/completion columns, "
+            f"got: {prepared_sample.column_names}"
         )
 
     first_example = prepared_sample[0]
-    messages = first_example["messages"]
+    prompt = first_example["prompt"]
+    completion = first_example["completion"]
 
-    if len(messages) != 2:
-        raise RuntimeError(
-            "Each example must contain exactly two messages."
-        )
+    if len(prompt) != 1 or len(completion) != 1:
+        raise RuntimeError("Expected one prompt and one completion message.")
 
-    if messages[0]["role"] != "user":
-        raise RuntimeError(
-            "The first message must have role='user'."
-        )
+    if prompt[0]["role"] != "user":
+        raise RuntimeError("The prompt must have role='user'.")
 
-    if messages[1]["role"] != "assistant":
-        raise RuntimeError(
-            "The second message must have role='assistant'."
-        )
+    if completion[0]["role"] != "assistant":
+        raise RuntimeError("The completion must have role='assistant'.")
 
-    if not messages[0]["content"].strip():
-        raise RuntimeError("The user message content is empty.")
+    if not prompt[0]["content"].strip():
+        raise RuntimeError("The prompt is empty.")
 
-    if not messages[1]["content"].strip():
-        raise RuntimeError("The assistant message content is empty.")
+    if not completion[0]["content"].strip():
+        raise RuntimeError("The completion is empty.")
 
-    print(f"[OK] Prepared columns: {prepared_sample.column_names}")
+    print("[OK] Prepared columns: prompt, completion")
     print("[OK] Message roles: user -> assistant")
 
     print("\nPrepared example:")
@@ -162,12 +162,14 @@ def main():
 
     two_epoch_steps = steps_per_epoch * 2
 
-    print(f"[OK] Optimizer steps per epoch: {steps_per_epoch:,}")
+    print(f"[OK] Approximate optimizer steps per epoch: {steps_per_epoch:,}")
     print(f"[OK] Estimated steps for two epochs: {two_epoch_steps:,}")
 
     print("\n" + "=" * 60)
     print("PREFLIGHT PASSED")
-    print("You can now run: python train.py")
+    print("Dataset and configuration checks passed.")
+    print("Checkpoint and distributed-launch checks are still required.")
+    print("This check did not start training.")
     print("=" * 60)
 
 

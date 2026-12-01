@@ -1,9 +1,14 @@
-torch
-transformers
-datasets
-accelerate
-trl
-peft
-wandb
-bitsandbytes
+# Training stack used for this experiment.
+# PyTorch is supplied separately by the GPU environment.
+transformers==5.20.2
 datasets==3.6.0
+accelerate==1.15.0
+trl==0.29.1
+peft==0.21.2
+wandb==0.28.1
+bitsandbytes==0.50.2
+
+# Evaluation dependencies.
+evaluate==0.4.6
+sacrebleu==2.6.0
+sacremoses==0.2.0

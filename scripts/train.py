@@ -9,7 +9,7 @@ from transformers.trainer_utils import get_last_checkpoint
 import os
 import torch
 import wandb
-from checkpoint_backup import WandbCheckpointBackup
+from scripts.checkpoint_backup import WandbCheckpointBackup
 from src.config import WANDB_ENTITY, WANDB_PROJECT, WANDB_RUN_NAME
 from accelerate import PartialState
 def initialize_wandb():
