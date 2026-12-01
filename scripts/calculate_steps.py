@@ -1,5 +1,5 @@
-from dataset import load_train_dataset
-from config import (
+from src.dataset import load_train_dataset
+from src.config import (
     TRAIN_BATCH_SIZE,
     ACCUM_STEPS,
     DATASET_NAME,

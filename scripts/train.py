@@ -1,16 +1,16 @@
-from config import (EVAL_STEPS,EVAL_STRATEGY,WEIGHT_DECAY,EVAL_BATCH_SIZE,MAX_LENGTH,MAX_STEPS,OUTPUT_DIR,DATASET_NAME,MODEL_NAME,NUM_TRAIN_EPOCHS,
+from src.config import (EVAL_STEPS,EVAL_STRATEGY,WEIGHT_DECAY,EVAL_BATCH_SIZE,MAX_LENGTH,MAX_STEPS,OUTPUT_DIR,DATASET_NAME,MODEL_NAME,NUM_TRAIN_EPOCHS,
                     WARMUP_STEPS,DROPOUT,TRAIN_BATCH_SIZE,LEARNING_RATE,ACCUM_STEPS,BIAS,LORA_ALPHA,LORA_DROPOUT,R,TARGET_MODULES,TASKTYPE,SAVE_STEPS,SAVE_STRATEGY,SAVE_TOTAL_LIMIT,
                     LOGGING_STEPS,ASSISTANT_ONLY_LOSS,LOAD_IN_4BIT,BNB_4BIT_QUANT_TYPE,BNB_4BIT_COMPUTE_DTYPE,BNB_4BIT_USE_DOUBLE_QUANT,LR_SCHEDULER_TYPE,WARMUP_RATIO)
-from dataset import load_train_dataset,load_test_dataset,load_val_dataset,prepare_dataset,normalize_example
-from model import load_tokenizer,load_model,load_tokenizer,create_quantization_config
-from peft_config import create_lora_config
-from trainer import create_trainer,create_training_args
+from src.dataset import load_train_dataset,load_test_dataset,load_val_dataset,prepare_dataset,normalize_example
+from src.model import load_tokenizer,load_model,load_tokenizer,create_quantization_config
+from src.peft_config import create_lora_config
+from src.trainer import create_trainer,create_training_args
 from transformers.trainer_utils import get_last_checkpoint
 import os
 import torch
 import wandb
 from checkpoint_backup import WandbCheckpointBackup
-from config import WANDB_ENTITY, WANDB_PROJECT, WANDB_RUN_NAME
+from src.config import WANDB_ENTITY, WANDB_PROJECT, WANDB_RUN_NAME
 from accelerate import PartialState
 def initialize_wandb():
     # Use an existing environment credential when available.

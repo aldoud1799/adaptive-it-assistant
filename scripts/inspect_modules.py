@@ -1,6 +1,6 @@
 import torch
-from config import MODEL_NAME,LOAD_IN_4BIT,BNB_4BIT_QUANT_TYPE,BNB_4BIT_COMPUTE_DTYPE,BNB_4BIT_USE_DOUBLE_QUANT
-from model import load_model,create_quantization_config
+from src.config import MODEL_NAME,LOAD_IN_4BIT,BNB_4BIT_QUANT_TYPE,BNB_4BIT_COMPUTE_DTYPE,BNB_4BIT_USE_DOUBLE_QUANT
+from src.model import load_model,create_quantization_config
 
 quantization_config = create_quantization_config(
         load_in_4bit=LOAD_IN_4BIT,
